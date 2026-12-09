@@ -21,6 +21,19 @@
 #' included. If `"listing"`, only output is included. If `"log"` only log is included.
 #' - `out.width` (Only within HTML; Default: `"auto"`): Width of output.
 #' - `out.height` (Only within HTML; Default: `"auto"`): Height of output.
+#' - `input_data` (Default: `NULL`): Names of R data frames to copy into the SAS
+#' `WORK` library before the chunk runs, as a comma separated string
+#' (`"df1, df2"`) or character vector. Each table keeps the name of the R object
+#' (see [sas_from_r()] for how column types are converted).
+#' - `output_data` (Default: `NULL`): Names of tables in the SAS `WORK` library
+#' to copy back into R after the chunk has run, in the same format as
+#' `input_data`. Each becomes a `data.frame` with the same name in the
+#' document's environment, replacing any existing object (see [sas_to_r()]).
+#' Neither option has an effect if `eval` is `FALSE`. Set them in the chunk
+#' header, e.g. `{sas input_data="my_df", output_data="results"}`, or inside the
+#' chunk as `*| input_data: "my_df";`. In the latter form each option line must
+#' end with a semicolon and be followed by a blank line before the SAS code
+#' (`#|` is not recognised in `sas` chunks).
 #'
 #' @return `knitr` engine output.
 #'
@@ -36,6 +49,24 @@ sas_engine <- function(options) {
   options$engine <- "sas"
   options$class.source <- c("txt", options$class.source)
 
+  run_data <- !isFALSE(options$eval)
+
+  # Copy R data frames into the SAS WORK library before the code runs
+  if (run_data) {
+    stage_input_data(options$input_data)
+  }
+
+  out <- sas_engine_run(options)
+
+  # Copy SAS WORK tables back into R once the code has run
+  if (run_data) {
+    collect_output_data(options$output_data)
+  }
+
+  out
+}
+
+sas_engine_run <- function(options) {
   # allows html widgets to be returned within the rstudio rmd/quarto interface
   if (!isTRUE(getOption('knitr.in.progress'))) {
     return(sas_run_string(paste(options$code, collapse = "\n")))

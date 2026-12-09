@@ -187,6 +187,36 @@ sas_from_r(warpbreaks, "warpbreaks")
 sas_cars <- sas_to_r("cars", libref = "sashelp")
 ```
 
+### Passing data to and from `sas` chunks
+
+Instead of calling `sas_from_r()` and `sas_to_r()` yourself, a `sas` chunk can
+declare the data it needs with the `input_data` and `output_data` options.
+`input_data` copies R data frames into the SAS `WORK` library before the chunk
+runs, and `output_data` copies `WORK` tables back into R afterwards. Use a
+comma separated string for more than one table, e.g. `"df1, df2"`.
+
+Options can also be written inside the chunk, SAS-style, as
+`*| input_data: "my_df";`. Each line must end with a semicolon, and the option
+lines must be followed by a blank line before the SAS code.
+
+```` default
+```{r}
+my_df <- mtcars
+```
+
+```{sas input_data="my_df", output_data="results"}
+proc means data=work.my_df noprint;
+  class cyl;
+  var mpg;
+  output out=work.results mean=mean_mpg;
+run;
+```
+
+```{r}
+results
+```
+````
+
 ### Rendering quarto/rmarkdown documents
 
 And of course, render beautiful HTML or latex quarto/rmarkdown documents

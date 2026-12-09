@@ -1,5 +1,7 @@
 # sasquatch (development version)
 
+- `{sas}` chunks gain `input_data` and `output_data` options. `input_data` copies R data frames into the SAS `WORK` library before the chunk runs, and `output_data` copies `WORK` tables back into R afterwards, like the `slcR` package.
+
 - The source code of `{sas}` chunks is now labelled as SAS, with plain text as the fallback, so Pandoc 3.12 and later (Quarto 1.12 and later) highlight it. Older versions show it as before (#27).
 
 # sasquatch 0.1.3
