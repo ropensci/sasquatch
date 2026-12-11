@@ -32,22 +32,57 @@ the output (\code{TRUE} or \code{FALSE}).
 included. If \code{"listing"}, only output is included. If \code{"log"} only log is included.
 \item \code{out.width} (Only within HTML; Default: \code{"auto"}): Width of output.
 \item \code{out.height} (Only within HTML; Default: \code{"auto"}): Height of output.
-\item \code{input_data} (Default: \code{NULL}): Names of R data frames to copy into the SAS
-\code{WORK} library before the chunk runs, as a comma separated string
-(\code{"df1, df2"}) or character vector. Each table keeps the name of the R object
-(see \code{\link[=sas_from_r]{sas_from_r()}} for how column types are converted).
-\item \code{output_data} (Default: \code{NULL}): Names of tables in the SAS \code{WORK} library
-to copy back into R after the chunk has run, in the same format as
-\code{input_data}. Each becomes a \code{data.frame} with the same name in the
-document's environment, replacing any existing object (see \code{\link[=sas_to_r]{sas_to_r()}}).
-Neither option has an effect if \code{eval} is \code{FALSE}. Set them in the chunk
-header, e.g. \verb{\{sas input_data="my_df", output_data="results"\}}, or inside the
-chunk as \verb{*| input_data: "my_df";}. In the latter form each option line must
-end with a semicolon and be followed by a blank line before the SAS code
-(\verb{#|} is not recognised in \code{sas} chunks).
+\item \code{input_data} (Default: \code{NULL}): R data frames to copy into SAS before the
+chunk runs. Each table keeps the name of the R object (see \code{\link[=sas_from_r]{sas_from_r()}} for
+how column types are converted). See "Passing data to and from chunks".
+\item \code{output_data} (Default: \code{NULL}): SAS tables to copy back into R after the
+chunk has run, in the same format as \code{input_data}. Each becomes a
+\code{data.frame} with the same name in the document's environment, replacing any
+existing object (see \code{\link[=sas_to_r]{sas_to_r()}}).
 }
 }
 }
+\section{Passing data to and from chunks}{
+
+\code{input_data} and \code{output_data} take table names, which refer to the \code{WORK}
+library by default:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{```\{sas, input_data = c("df1", "df2"), output_data = "results"\}
+```
+}\if{html}{\out{</div>}}
+
+A comma separated string (\code{"df1, df2"}) works too. To use other libraries,
+name them: a list maps each library to its tables, and unnamed entries still
+refer to \code{WORK}.
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{```\{sas, output_data = list(WORK = c("t1", "t2"), MYLIB = "t3")\}
+```
+}\if{html}{\out{</div>}}
+
+Libraries other than \code{WORK} must already exist in the SAS session (for
+example, assigned with a \code{libname} statement in an earlier chunk). Because
+each table becomes an R object of the same name, a table name can only be
+used once in \code{output_data}.
+
+Instead of the chunk header, options can be written inside the chunk as
+YAML, using the SAS comment style \verb{*|}. Every option line must end with a
+semicolon and be followed by a blank line before the SAS code. The option
+names may be written as \code{input_data}, \code{input-data} or \code{input.data}.
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{```\{sas\}
+*| input-data: [df1, df2];
+*| output-data:;
+*|   WORK: [t1, t2];
+*|   MYLIB: t3;
+
+data work.t1; set work.df1; run;
+```
+}\if{html}{\out{</div>}}
+
+Neither option has an effect if \code{eval} is \code{FALSE}. Note that knitr only
+recognises \verb{*|} (not \verb{#|}) as the prefix for options in \code{sas} chunks.
+}
+
 \examples{
 # The below function is run internally within `sasquatch` on startup
 knitr::knit_engines$set(sas = sas_engine)

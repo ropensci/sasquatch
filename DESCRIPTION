@@ -27,7 +27,8 @@ Suggests:
     curl,
     rmarkdown,
     testthat (>= 3.0.0),
-    withr
+    withr,
+    xfun
 VignetteBuilder: 
     knitr
 Config/testthat/edition: 3
