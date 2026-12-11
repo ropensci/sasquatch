@@ -66,8 +66,11 @@ used once in \code{output_data}.
 
 Instead of the chunk header, options can be written inside the chunk as
 YAML, using the SAS comment style \verb{*|}. Every option line must end with a
-semicolon and be followed by a blank line before the SAS code. The option
-names may be written as \code{input_data}, \code{input-data} or \code{input.data}.
+semicolon and be followed by a blank line (or any line that does not end in
+a semicolon, such as a \verb{/* */} comment) before the SAS code. Without it,
+knitr treats SAS statements as more options and \code{sas_engine()} stops with an
+error. The option names may be written as \code{input_data}, \code{input-data} or
+\code{input.data}.
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{```\{sas\}
 *| input-data: [df1, df2];

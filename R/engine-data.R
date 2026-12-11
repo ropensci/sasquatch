@@ -175,3 +175,30 @@ sas_table_exists <- function(table_name, libref = "WORK") {
   check_session()
   isTRUE(.pkgenv$session$exist(table_name, libref = libref))
 }
+
+# knitr reads `*|` option lines up to the first line that does not end in `;`.
+# SAS code nearly always does, so unless a blank line (or a line such as a
+# `/* */` comment) separates the options from the code, knitr stops after the
+# first option line and the others are left at the top of the code. The
+# options on them would be silently ignored, so fail instead.
+check_chunk_options_parsed <- function(options, call = rlang::caller_env()) {
+  leaked <- grepl("^\\*\\| ", options$code)
+  if (!isTRUE(leaked[1])) {
+    return(invisible())
+  }
+
+  n <- which.min(leaked) - 1
+  if (all(leaked)) {
+    n <- length(leaked)
+  }
+
+  cli::cli_abort(
+    c(
+      "knitr did not read all the {.code *|} option lines of this chunk.",
+      "x" = "{cli::qty(n)}{?This line was/These lines were} left in the SAS code: {.code {options$code[seq_len(n)]}}",
+      "i" = "Every option line must end in {.code ;}. Check that none is missing one.",
+      "i" = "End the options with a blank line, or a line that does not end in {.code ;}, such as {.code /* */}."
+    ),
+    call = call
+  )
+}

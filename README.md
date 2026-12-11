@@ -220,8 +220,8 @@ name.
 
 Options can also be written inside the chunk as YAML, SAS-style, with the
 prefix `*|` (not `#|`) and option names like `input-data`. Each line must end
-with a semicolon, and the option lines must be followed by a blank line before
-the SAS code.
+with a semicolon, and the option lines must be followed by a blank line (or a line
+that does not end in a semicolon, such as a `/* */` comment) before the SAS code.
 
 ```` default
 ```{sas}

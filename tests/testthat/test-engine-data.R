@@ -245,3 +245,57 @@ test_that("input_data and output_data round trip through a live session", {
 
   expect_equal(env$chunk_out$b, c(2, 4, 6))
 })
+
+test_that("check_chunk_options_parsed() catches option lines left in the code", {
+  parse <- function(code) {
+    xfun::divide_chunk("sas", code)
+  }
+  code <- c("%let a = 1;", "run;")
+
+  # a blank line, or a line that does not end in `;`, ends the options
+  for (sep in list("", "/* setup */")) {
+    parts <- parse(c("*| output-data:;", "*|   WORK: t1;", sep, code))
+    expect_no_error(check_chunk_options_parsed(list(code = parts$code)))
+  }
+  expect_no_error(check_chunk_options_parsed(list(code = code)))
+  expect_no_error(check_chunk_options_parsed(list(code = character())))
+
+  # without one, knitr stops after the first option line
+  skip_if(
+    identical(
+      parse(c("*| output-data:;", "*|   WORK: t1;", code))$options[["output-data"]],
+      list(WORK = "t1")
+    ),
+    "xfun already reads all the option lines"
+  )
+  parts <- parse(c("*| output-data:;", "*|   WORK: t1;", code))
+  expect_error(
+    check_chunk_options_parsed(list(code = parts$code)),
+    "did not read all"
+  )
+})
+
+test_that("check_chunk_options_parsed() catches an option line missing its `;`", {
+  # knitr then ends the options at the next line that has one
+  parts <- xfun::divide_chunk(
+    "sas",
+    c(
+      "*| echo: true",
+      "*| output-data:;",
+      "*|   WORK: t1;",
+      "%let a = 1;",
+      "run;"
+    )
+  )
+  expect_error(
+    check_chunk_options_parsed(list(code = parts$code)),
+    "did not read all"
+  )
+})
+
+test_that("sas_engine() refuses a chunk whose option lines leaked into the code", {
+  local_mocked_bindings(sas_engine_run = function(options) "ran")
+  leaked <- list(code = c("*|   WORK: t1;", "run;"), eval = FALSE)
+  expect_error(sas_engine(leaked), "did not read all")
+  expect_equal(sas_engine(list(code = "run;", eval = FALSE)), "ran")
+})

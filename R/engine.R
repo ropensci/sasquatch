@@ -54,8 +54,11 @@
 #'
 #' Instead of the chunk header, options can be written inside the chunk as
 #' YAML, using the SAS comment style `*|`. Every option line must end with a
-#' semicolon and be followed by a blank line before the SAS code. The option
-#' names may be written as `input_data`, `input-data` or `input.data`.
+#' semicolon and be followed by a blank line (or any line that does not end in
+#' a semicolon, such as a `/* */` comment) before the SAS code. Without it,
+#' knitr treats SAS statements as more options and `sas_engine()` stops with an
+#' error. The option names may be written as `input_data`, `input-data` or
+#' `input.data`.
 #'
 #' ````
 #' ```{sas}
@@ -84,6 +87,8 @@ sas_engine <- function(options) {
   # the block styled as code.
   options$engine <- "sas"
   options$class.source <- c("txt", options$class.source)
+
+  check_chunk_options_parsed(options)
 
   run_data <- !isFALSE(options$eval)
 

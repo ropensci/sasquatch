@@ -1,6 +1,6 @@
 # sasquatch (development version)
 
-- `{sas}` chunks gain `input_data` and `output_data` options (also `input-data`/`output-data`). `input_data` copies R data frames into SAS before the chunk runs, and `output_data` copies SAS tables back into R afterwards. Tables are in `WORK` by default, and other libraries can be named, e.g. `output_data = list(WORK = "t1", mylib = "t2")`.
+- `{sas}` chunks gain `input_data` and `output_data` options (also `input-data`/`output-data`). `input_data` copies R data frames into SAS before the chunk runs, and `output_data` copies SAS tables back into R afterwards. Tables are in `WORK` by default, and other libraries can be named, e.g. `output_data = list(WORK = "t1", mylib = "t2")`. When written as `*|` lines inside the chunk, the options must be followed by a blank line; the engine now errors if knitr left option lines in the code.
 
 - The source code of `{sas}` chunks is now labelled as SAS, with plain text as the fallback, so Pandoc 3.12 and later (Quarto 1.12 and later) highlight it. Older versions show it as before (#27).
 
