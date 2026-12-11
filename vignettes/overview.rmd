@@ -213,6 +213,53 @@ SAS data types are converted as follows:
 * numeric (datetime; timezones are lost) -> POSIXct
 * numeric (date) -> POSIXct
 
+### Passing data to and from `sas` chunks
+
+Instead of calling `sas_from_r()` and `sas_to_r()` yourself, a `sas` chunk can
+declare the data it needs with the `input_data` and `output_data` options.
+`input_data` copies R data frames into SAS before the chunk runs, and
+`output_data` copies SAS tables back into R afterwards. Plain table names refer
+to the `WORK` library.
+
+`````{verbatim}
+```{r}
+my_df <- mtcars
+```
+
+```{sas, input_data = "my_df", output_data = "results"}
+proc means data=work.my_df noprint;
+  class cyl;
+  var mpg;
+  output out=work.results mean=mean_mpg;
+run;
+```
+
+```{r}
+results
+```
+`````
+
+To use other libraries, name them. Tables are mapped to a library like so:
+`output_data = list(WORK = c("t1", "t2"), mylib = "t3")`. The library must
+already exist in the SAS session, and each table becomes an R object of the same
+name.
+
+Options can also be written inside the chunk as YAML, SAS-style, with the
+prefix `*|` (not `#|`) and option names like `input-data`. Each line must end
+with a semicolon, and the option lines must be followed by a blank line before
+the SAS code.
+
+`````{verbatim}
+```{sas}
+*| input-data: [my_df];
+*| output-data:;
+*|   WORK: [t1, t2];
+*|   mylib: t3;
+
+proc print data=work.my_df; run;
+```
+`````
+
 ## File management
 
 `sasquatch` offers a few different functions to manage remote SAS files.
