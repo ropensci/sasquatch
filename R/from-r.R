@@ -42,6 +42,7 @@ sas_from_r <- function(
   check_data_frame(x)
   check_has_sas_valid_datatypes(x)
   check_has_sas_valid_colnames(x)
+  check_has_unique_colnames(x)
   check_has_rownames(x)
   check_string(table_name)
   check_string(libref)
@@ -283,6 +284,22 @@ check_has_sas_valid_colnames <- function(x, call = rlang::caller_env()) {
   )
 }
 
+check_has_unique_colnames <- function(x, call = rlang::caller_env()) {
+  lower <- tolower(colnames(x))
+  clashes <- lapply(
+    unique(lower[duplicated(lower)]),
+    \(key) colnames(x)[lower == key]
+  )
+
+  cli_multiple_problems(
+    length(clashes),
+    "{.arg x} column names must be unique, ignoring case.",
+    "{.field {clashes[[%i]]}} are not unique when ignoring case.",
+    items = list(clashes = clashes),
+    call = call
+  )
+}
+
 cli_multiple_problems <- function(
   n_invalid,
   rule,
@@ -300,9 +317,9 @@ cli_multiple_problems <- function(
   }
 
   err_msg <- vapply(
-    1:min(max_alerts, n_invalid),
+    seq_len(min(max_alerts, n_invalid)),
     function(col_idx) {
-      sprintf(alert, col_idx, col_idx)
+      gsub("%i", col_idx, alert, fixed = TRUE)
     },
     FUN.VALUE = character(1)
   )
