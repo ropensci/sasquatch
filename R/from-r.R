@@ -185,6 +185,7 @@ check_has_sas_valid_datatypes <- function(x, call = rlang::caller_env()) {
     "integer",
     "numeric",
     "factor",
+    "ordered",
     "character",
     "POSIXct",
     "Date"
