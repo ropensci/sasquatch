@@ -148,7 +148,7 @@ generate_format_string <- function(x, colname, libref) {
   proc_statement <- paste0("proc format library = ", libref, ";")
 
   rand_string <- paste(sample(c(LETTERS, 0:9), 6), collapse = "")
-  format_name <- paste0(colname, "_", rand_string)
+  format_name <- paste0(substr(colname, 1, 24), "_", rand_string, "f")
   values_start <- paste0("value ", format_name)
 
   col_levels <- levels(col)
