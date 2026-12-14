@@ -39,13 +39,15 @@ sas_from_r <- function(
   factors_as_strings = TRUE
 ) {
   check_session()
+  check_string(table_name)
+  check_sas_name(table_name, max_bytes = 32)
+  check_string(libref)
+  check_sas_name(libref, max_bytes = 8)
   check_data_frame(x)
   check_has_sas_valid_datatypes(x)
   check_has_sas_valid_colnames(x)
   check_has_unique_colnames(x)
   check_has_rownames(x)
-  check_string(table_name)
-  check_string(libref)
   check_logical(factors_as_strings)
 
   x_data <- from_r_data(x, factors_as_strings)
@@ -342,4 +344,36 @@ check_has_rownames <- function(x, call = rlang::caller_env()) {
       call = call
     )
   }
+}
+
+check_sas_name <- function(
+  x,
+  max_bytes,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  bad_start <- !grepl("^[a-zA-Z_]", x)
+  bad_chars <- grepl("[^a-zA-Z0-9_]", x)
+  n_bytes <- nchar(x, "bytes")
+  too_long <- n_bytes > max_bytes
+
+  if (bad_start || bad_chars || too_long) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} must be a valid SAS name, not {.val {x}}.",
+        "x" = if (bad_start) {
+          "{.arg {arg}} does not start with a letter or underscore."
+        },
+        "x" = if (bad_chars) {
+          "{.arg {arg}} contains characters other than letters, numbers, and underscores."
+        },
+        "x" = if (too_long) {
+          "{.arg {arg}} is {n_bytes} bytes long, but the maximum is {max_bytes}."
+        }
+      ),
+      call = call
+    )
+  }
+
+  invisible(x)
 }
