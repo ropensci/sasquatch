@@ -16,7 +16,7 @@
       environment = "r-saspy"
     )
   )
-  knitr::knit_engines$set(sas = sas_engine)
+  knitr::knit_engines$set(sas = sas_engine, sas_glue = sas_glue_engine)
 
   # adjusts iframe sizing so that they will adapt to the size of their
   # content dynamically
