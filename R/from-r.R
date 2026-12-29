@@ -39,12 +39,15 @@ sas_from_r <- function(
   factors_as_strings = TRUE
 ) {
   check_session()
+  check_string(table_name)
+  check_sas_name(table_name, max_bytes = 32)
+  check_string(libref)
+  check_sas_name(libref, max_bytes = 8)
   check_data_frame(x)
   check_has_sas_valid_datatypes(x)
   check_has_sas_valid_colnames(x)
+  check_has_unique_colnames(x)
   check_has_rownames(x)
-  check_string(table_name)
-  check_string(libref)
   check_logical(factors_as_strings)
 
   x_data <- from_r_data(x, factors_as_strings)
@@ -147,7 +150,7 @@ generate_format_string <- function(x, colname, libref) {
   proc_statement <- paste0("proc format library = ", libref, ";")
 
   rand_string <- paste(sample(c(LETTERS, 0:9), 6), collapse = "")
-  format_name <- paste0(colname, "_", rand_string)
+  format_name <- paste0(substr(colname, 1, 24), "_", rand_string, "f")
   values_start <- paste0("value ", format_name)
 
   col_levels <- levels(col)
@@ -182,6 +185,7 @@ check_has_sas_valid_datatypes <- function(x, call = rlang::caller_env()) {
     "integer",
     "numeric",
     "factor",
+    "ordered",
     "character",
     "POSIXct",
     "Date"
@@ -283,6 +287,22 @@ check_has_sas_valid_colnames <- function(x, call = rlang::caller_env()) {
   )
 }
 
+check_has_unique_colnames <- function(x, call = rlang::caller_env()) {
+  lower <- tolower(colnames(x))
+  clashes <- lapply(
+    unique(lower[duplicated(lower)]),
+    \(key) colnames(x)[lower == key]
+  )
+
+  cli_multiple_problems(
+    length(clashes),
+    "{.arg x} column names must be unique, ignoring case.",
+    "{.field {clashes[[%i]]}} are not unique when ignoring case.",
+    items = list(clashes = clashes),
+    call = call
+  )
+}
+
 cli_multiple_problems <- function(
   n_invalid,
   rule,
@@ -300,9 +320,9 @@ cli_multiple_problems <- function(
   }
 
   err_msg <- vapply(
-    1:min(max_alerts, n_invalid),
+    seq_len(min(max_alerts, n_invalid)),
     function(col_idx) {
-      sprintf(alert, col_idx, col_idx)
+      gsub("%i", col_idx, alert, fixed = TRUE)
     },
     FUN.VALUE = character(1)
   )
@@ -325,4 +345,36 @@ check_has_rownames <- function(x, call = rlang::caller_env()) {
       call = call
     )
   }
+}
+
+check_sas_name <- function(
+  x,
+  max_bytes,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  bad_start <- !grepl("^[a-zA-Z_]", x)
+  bad_chars <- grepl("[^a-zA-Z0-9_]", x)
+  n_bytes <- nchar(x, "bytes")
+  too_long <- n_bytes > max_bytes
+
+  if (bad_start || bad_chars || too_long) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} must be a valid SAS name, not {.val {x}}.",
+        "x" = if (bad_start) {
+          "{.arg {arg}} does not start with a letter or underscore."
+        },
+        "x" = if (bad_chars) {
+          "{.arg {arg}} contains characters other than letters, numbers, and underscores."
+        },
+        "x" = if (too_long) {
+          "{.arg {arg}} is {n_bytes} bytes long, but the maximum is {max_bytes}."
+        }
+      ),
+      call = call
+    )
+  }
+
+  invisible(x)
 }

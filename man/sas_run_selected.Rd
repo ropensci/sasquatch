@@ -24,8 +24,9 @@ sas_run_selected()
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other code execution functions: 
-\code{\link{sas_run_file}()},
-\code{\link{sas_run_string}()}
+Other code execution functions:
+\code{\link[=sas_glue]{sas_glue()}},
+\code{\link[=sas_run_file]{sas_run_file()}},
+\code{\link[=sas_run_string]{sas_run_string()}}
 }
 \concept{code execution functions}

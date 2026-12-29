@@ -30,8 +30,9 @@ sas_run_string("PROC MEANS DATA = sashelp.cars;RUN;")
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other code execution functions: 
-\code{\link{sas_run_file}()},
-\code{\link{sas_run_selected}()}
+Other code execution functions:
+\code{\link[=sas_glue]{sas_glue()}},
+\code{\link[=sas_run_file]{sas_run_file()}},
+\code{\link[=sas_run_selected]{sas_run_selected()}}
 }
 \concept{code execution functions}
