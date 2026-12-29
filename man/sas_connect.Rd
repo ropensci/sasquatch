@@ -31,8 +31,8 @@ sas_connect(cfgname = "oda")
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other session management functions: 
-\code{\link{sas_disconnect}()},
-\code{\link{sas_get_session}()}
+Other session management functions:
+\code{\link[=sas_disconnect]{sas_disconnect()}},
+\code{\link[=sas_get_session]{sas_get_session()}}
 }
 \concept{session management functions}

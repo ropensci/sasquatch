@@ -1,4 +1,6 @@
 url: https://docs.ropensci.org/sasquatch
+template:
+  bootstrap: 5
 project:
   render: ['*.qmd']
 navbar:
@@ -31,6 +33,7 @@ reference:
   - sas_run_selected
   - sas_run_file
   - sas_engine
+  - sas_glue
 
 - title: R <-> SAS
   contents:

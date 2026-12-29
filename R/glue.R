@@ -17,9 +17,18 @@
 #' Wrap a value in [I()] to insert it as is, without quoting. Only do this
 #' with trusted input.
 #'
+#' @param ... strings; SAS code templates. Multiple strings are concatenated.
+#' Named arguments are available as temporary variables within the template.
+#' @param .envir environment; Where to evaluate expressions.
+#' @param .open,.close string; Delimiters surrounding expressions. Double the
+#' delimiters (e.g. `x{{3}}`) to write them literally.
+#' @param .trim logical; Whether to trim the template with [glue::trim()].
+#'
 #' @return `glue`; SAS code.
 #'
 #' @export
+#'
+#' @family code execution functions
 #'
 #' @examples
 #' make <- "Audi"
@@ -35,7 +44,7 @@
 #'
 #' sas_glue("WHERE cylinders IN ({cyl*});", cyl = c(4, 6))
 sas_glue <- function(
-  ..,
+  ...,
   .envir = parent.frame(),
   .open = "{",
   .close = "}",
@@ -44,7 +53,6 @@ sas_glue <- function(
   check_environment(.envir)
   check_string(.open)
   check_string(.close)
-  check_string(.name_sep)
   check_bool(.trim)
 
   glue::glue(
@@ -153,42 +161,4 @@ sas_date <- function(x) {
     toupper(month.abb[as.integer(format(x, "%m"))]),
     format(x, "%Y")
   )
-}
-
-#' A SAS engine for `knitr` with R interpolation
-#'
-#' Interpolates R values into a chunk with [sas_glue()], then runs it with
-#' [sas_engine()].
-#'
-#' @param options Options from `knitr`.
-#'
-#' @details
-#' Will be activated by running `library(sasquatch)`, and used by `sas_glue`
-#' chunks. Expressions are evaluated where R chunks are, so earlier R objects
-#' are available. The echoed source is the interpolated code. When `eval` is
-#' `FALSE`, the template is shown as written.
-#'
-#' Braces which belong to SAS must be doubled (e.g. `x{{3}}`). Chunk options are
-#' written with `#|`, not `*|`.
-#'
-#' Supports the same chunk options as [sas_engine()].
-#'
-#' @return `knitr` engine output.
-#'
-#' @export
-#'
-#' @examples
-#' # The below function is run internally within `sasquatch` on startup
-#' knitr::knit_engines$set(sas_glue = sas_glue_engine)
-sas_glue_engine <- function(options) {
-  if (!isFALSE(options$eval)) {
-    code <- sas_glue(
-      paste(options$code, collapse = "\n"),
-      .envir = knitr::knit_global(),
-      .trim = FALSE
-    )
-    options$code <- unlist(strsplit(code, "\n", fixed = TRUE))
-  }
-
-  sas_engine(options)
 }

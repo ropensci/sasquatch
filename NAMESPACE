@@ -12,10 +12,14 @@ export(sas_file_remove)
 export(sas_file_upload)
 export(sas_from_r)
 export(sas_get_session)
+export(sas_glue)
+export(sas_glue_engine)
 export(sas_list)
 export(sas_run_file)
 export(sas_run_selected)
 export(sas_run_string)
 export(sas_to_r)
-importFrom(knitr,is_html_output)
-importFrom(knitr,is_latex_output)
+importFrom(knitr,
+  is_html_output,
+  is_latex_output
+)

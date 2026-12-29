@@ -2,9 +2,12 @@
 % Please edit documentation in R/engine.R
 \name{sas_engine}
 \alias{sas_engine}
-\title{A SAS engine for \code{knitr}}
+\alias{sas_glue_engine}
+\title{SAS engines for \code{knitr}}
 \usage{
 sas_engine(options)
+
+sas_glue_engine(options)
 }
 \arguments{
 \item{options}{Options from \code{knitr}.}
@@ -14,9 +17,19 @@ sas_engine(options)
 }
 \description{
 Produces HTML or latex output for rending within quarto or rmarkdown documents.
+\code{sas_glue_engine()} first interpolates R values into the chunk with
+\code{\link[=sas_glue]{sas_glue()}}.
 }
 \details{
 Will be activated by running \code{library(sasquatch)}
+\subsection{\code{sas_glue} chunks}{
+
+Expressions are evaluated where R chunks are, so earlier R objects are
+available. The echoed source is the interpolated code. When \code{eval} is \code{FALSE},
+the template is shown as written. Braces which belong to SAS must be doubled
+(e.g. \verb{x\{\{3\}\}}), and chunk options are written with \verb{#|}, not \verb{*|}.
+}
+
 \subsection{Supported \code{knitr} chunk options}{
 
 \code{sasquatch}'s engine implements may of the same options as the R engine in
@@ -38,4 +51,5 @@ included. If \code{"listing"}, only output is included. If \code{"log"} only log
 \examples{
 # The below function is run internally within `sasquatch` on startup
 knitr::knit_engines$set(sas = sas_engine)
+knitr::knit_engines$set(sas_glue = sas_glue_engine)
 }

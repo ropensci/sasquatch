@@ -37,11 +37,11 @@ unlink(local_path)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other file management functions: 
-\code{\link{sas_file_copy}()},
-\code{\link{sas_file_download}()},
-\code{\link{sas_file_exists}()},
-\code{\link{sas_file_upload}()},
-\code{\link{sas_list}()}
+Other file management functions:
+\code{\link[=sas_file_copy]{sas_file_copy()}},
+\code{\link[=sas_file_download]{sas_file_download()}},
+\code{\link[=sas_file_exists]{sas_file_exists()}},
+\code{\link[=sas_file_upload]{sas_file_upload()}},
+\code{\link[=sas_list]{sas_list()}}
 }
 \concept{file management functions}

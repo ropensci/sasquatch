@@ -37,8 +37,9 @@ unlink(tempfile_log_path)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other code execution functions: 
-\code{\link{sas_run_selected}()},
-\code{\link{sas_run_string}()}
+Other code execution functions:
+\code{\link[=sas_glue]{sas_glue()}},
+\code{\link[=sas_run_selected]{sas_run_selected()}},
+\code{\link[=sas_run_string]{sas_run_string()}}
 }
 \concept{code execution functions}

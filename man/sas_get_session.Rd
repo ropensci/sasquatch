@@ -37,8 +37,8 @@ sas_get_session()
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-Other session management functions: 
-\code{\link{sas_connect}()},
-\code{\link{sas_disconnect}()}
+Other session management functions:
+\code{\link[=sas_connect]{sas_connect()}},
+\code{\link[=sas_disconnect]{sas_disconnect()}}
 }
 \concept{session management functions}

@@ -33,7 +33,7 @@ appropriate conda binary.}
 
 \item{conda_python_version}{Passed to conda (only applicable if \code{method = "conda"})}
 
-\item{...}{other arguments passed to \code{\link[reticulate:conda-tools]{reticulate::conda_install()}} or \code{\link[reticulate:virtualenv-tools]{reticulate::virtualenv_install()}},
+\item{...}{other arguments passed to \code{\link[reticulate:conda_install]{reticulate::conda_install()}} or \code{\link[reticulate:virtualenv_install]{reticulate::virtualenv_install()}},
 depending on the \code{method} used.}
 
 \item{pip_ignore_installed}{Should pip ignore installed python packages and reinstall all already installed
