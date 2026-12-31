@@ -143,37 +143,46 @@ test_that("only the right types are allowed to be transfered", {
   local_mocked_bindings(check_session = function() {})
 
   expect_snapshot(
-    sas_from_r(list2DF(
-      list(
-        int_col = 1:3,
-        list_col = as.list(c(1:2, NA))
-      )
-    )),
+    sas_from_r(
+      list2DF(
+        list(
+          int_col = 1:3,
+          list_col = as.list(c(1:2, NA))
+        )
+      ),
+      "test"
+    ),
     error = TRUE
   )
 
   expect_snapshot(
-    sas_from_r(list2DF(
-      list(
-        int_col = 1:3,
-        list_col = as.list(c(1:2, NA)),
-        raw_col = as.raw(1:3),
-        complex_col = c(1 + 2i, 3 + 4i, 5 + 6i)
-      )
-    )),
+    sas_from_r(
+      list2DF(
+        list(
+          int_col = 1:3,
+          list_col = as.list(c(1:2, NA)),
+          raw_col = as.raw(1:3),
+          complex_col = c(1 + 2i, 3 + 4i, 5 + 6i)
+        )
+      ),
+      "test"
+    ),
     error = TRUE
   )
 
   expect_snapshot(
-    sas_from_r(list2DF(
-      list(
-        int_col = 1:3,
-        list_col = as.list(c(1:2, NA)),
-        raw_col = as.raw(1:3),
-        complex_col = c(1 + 2i, 3 + 4i, 5 + 6i),
-        matrix_col = I(matrix(1:3, nrow = 3))
-      )
-    )),
+    sas_from_r(
+      list2DF(
+        list(
+          int_col = 1:3,
+          list_col = as.list(c(1:2, NA)),
+          raw_col = as.raw(1:3),
+          complex_col = c(1 + 2i, 3 + 4i, 5 + 6i),
+          matrix_col = I(matrix(1:3, nrow = 3))
+        )
+      ),
+      "test"
+    ),
     error = TRUE
   )
 })

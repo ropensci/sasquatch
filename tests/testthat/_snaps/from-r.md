@@ -1,20 +1,20 @@
 # only the right types are allowed to be transfered
 
     Code
-      sas_from_r(list2DF(list(int_col = 1:3, list_col = as.list(c(1:2, NA)))))
+      sas_from_r(list2DF(list(int_col = 1:3, list_col = as.list(c(1:2, NA)))), "test")
     Condition
       Error in `sas_from_r()`:
-      ! `x` must only contain logical, integer, numeric, factor, character, POSIXct, or Date columns.
+      ! `x` must only contain logical, integer, numeric, factor, ordered, character, POSIXct, or Date columns.
       x list_col is a list column.
 
 ---
 
     Code
       sas_from_r(list2DF(list(int_col = 1:3, list_col = as.list(c(1:2, NA)), raw_col = as.raw(
-        1:3), complex_col = c(1 + 0+2i, 3 + 0+4i, 5 + 0+6i))))
+        1:3), complex_col = c(1 + 0+2i, 3 + 0+4i, 5 + 0+6i))), "test")
     Condition
       Error in `sas_from_r()`:
-      ! `x` must only contain logical, integer, numeric, factor, character, POSIXct, or Date columns.
+      ! `x` must only contain logical, integer, numeric, factor, ordered, character, POSIXct, or Date columns.
       x list_col is a list column.
       x raw_col is a raw vector column.
       x complex_col is a complex vector column.
@@ -24,10 +24,10 @@
     Code
       sas_from_r(list2DF(list(int_col = 1:3, list_col = as.list(c(1:2, NA)), raw_col = as.raw(
         1:3), complex_col = c(1 + 0+2i, 3 + 0+4i, 5 + 0+6i), matrix_col = I(matrix(1:
-      3, nrow = 3)))))
+      3, nrow = 3)))), "test")
     Condition
       Error in `sas_from_r()`:
-      ! `x` must only contain logical, integer, numeric, factor, character, POSIXct, or Date columns.
+      ! `x` must only contain logical, integer, numeric, factor, ordered, character, POSIXct, or Date columns.
       x list_col is a list column.
       x raw_col is a raw vector column.
       x complex_col is a complex vector column.
